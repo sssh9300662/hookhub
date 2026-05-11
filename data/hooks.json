@@ -1,0 +1,118 @@
+[
+  {
+    "slug": "auto-prettier",
+    "name": "Auto Prettier",
+    "description": "Runs Prettier on every file written or edited by Claude, keeping formatting consistent without manual intervention.",
+    "events": ["PostToolUse"],
+    "matcher": "Edit|Write",
+    "runtime": "bash",
+    "author": { "name": "disler", "url": "https://github.com/disler" },
+    "repo": "https://github.com/disler/claude-code-hooks-mastery",
+    "settingsExample": "{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"prettier --write \\\"$CLAUDE_FILE_PATHS\\\" 2>/dev/null || true\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "readme": "Automatically formats any file Claude writes using Prettier.\n\nRequires Prettier to be installed globally or locally:\n  npm install -D prettier\n\nThe hook silently exits on error so Claude's flow is never interrupted."
+  },
+  {
+    "slug": "eslint-fix-on-edit",
+    "name": "ESLint Auto-fix",
+    "description": "Applies ESLint --fix after every TypeScript or JavaScript file edit so lint errors never accumulate.",
+    "events": ["PostToolUse"],
+    "matcher": "Edit|Write",
+    "runtime": "bash",
+    "author": { "name": "hesreallyhim", "url": "https://github.com/hesreallyhim" },
+    "repo": "https://github.com/hesreallyhim/awesome-claude-code",
+    "settingsExample": "{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"echo \\\"$CLAUDE_FILE_PATHS\\\" | grep -E '\\\\.(ts|tsx|js|jsx)$' | xargs -r npx eslint --fix 2>/dev/null || true\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "readme": "Runs `eslint --fix` on edited TS/JS files after each Claude write.\n\nRequires ESLint to be configured in your project. Use with caution if your ESLint config changes code semantics."
+  },
+  {
+    "slug": "git-danger-guard",
+    "name": "Git Danger Guard",
+    "description": "Intercepts potentially destructive git commands (force push, reset --hard, clean -f) and asks for explicit confirmation.",
+    "events": ["PreToolUse"],
+    "matcher": "Bash",
+    "runtime": "bash",
+    "author": { "name": "disler", "url": "https://github.com/disler" },
+    "repo": "https://github.com/disler/claude-code-hooks-mastery",
+    "settingsExample": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Bash\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"bash ~/.claude/hooks/git-danger-guard.sh\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "readme": "Checks $CLAUDE_TOOL_INPUT for dangerous git patterns:\n- git push --force / git push -f\n- git reset --hard\n- git clean -f\n- git branch -D\n\nExits with code 2 to block the command and prompt re-confirmation."
+  },
+  {
+    "slug": "session-activity-logger",
+    "name": "Session Activity Logger",
+    "description": "Appends a timestamped summary of each Claude session to ~/.claude/sessions.log for audit and review.",
+    "events": ["SessionEnd"],
+    "runtime": "bash",
+    "author": { "name": "hesreallyhim", "url": "https://github.com/hesreallyhim" },
+    "repo": "https://github.com/hesreallyhim/awesome-claude-code",
+    "settingsExample": "{\n  \"hooks\": {\n    \"SessionEnd\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"echo \\\"[$(date -u +%Y-%m-%dT%H:%M:%SZ)] session ended — cwd: $PWD\\\" >> ~/.claude/sessions.log\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "readme": "Writes one line per session to ~/.claude/sessions.log including UTC timestamp and working directory.\n\nUseful for auditing how frequently Claude is used and in which projects."
+  },
+  {
+    "slug": "test-runner",
+    "name": "Test Runner",
+    "description": "Automatically runs the project test suite whenever Claude edits a source file, giving immediate feedback on regressions.",
+    "events": ["PostToolUse"],
+    "matcher": "Edit|Write",
+    "runtime": "bash",
+    "author": { "name": "disler", "url": "https://github.com/disler" },
+    "repo": "https://github.com/disler/claude-code-hooks-mastery",
+    "settingsExample": "{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"npm test --passWithNoTests 2>&1 | tail -20\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "readme": "Runs `npm test` after every file write. Output is piped to the last 20 lines so Claude sees failures immediately.\n\nReplace with your test runner (pytest, cargo test, go test ./...) as needed."
+  },
+  {
+    "slug": "secret-scanner",
+    "name": "Secret Scanner",
+    "description": "Scans files before Claude writes them for common secret patterns (API keys, tokens, passwords) using regex heuristics.",
+    "events": ["PreToolUse"],
+    "matcher": "Edit|Write",
+    "runtime": "python",
+    "author": { "name": "hesreallyhim", "url": "https://github.com/hesreallyhim" },
+    "repo": "https://github.com/hesreallyhim/awesome-claude-code",
+    "settingsExample": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"python3 ~/.claude/hooks/secret-scanner.py\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "readme": "Reads $CLAUDE_TOOL_INPUT and looks for patterns like:\n- sk-... (OpenAI keys)\n- AKIA... (AWS access keys)\n- ghp_... (GitHub tokens)\n- password = \"...\"\n\nExits with code 2 to block the write if a secret is detected."
+  },
+  {
+    "slug": "notification-bell",
+    "name": "Notification Bell",
+    "description": "Plays a system sound when Claude sends a notification, so you know when to look at the terminal even when focused elsewhere.",
+    "events": ["Notification"],
+    "runtime": "bash",
+    "author": { "name": "disler", "url": "https://github.com/disler" },
+    "repo": "https://github.com/disler/claude-code-hooks-mastery",
+    "settingsExample": "{\n  \"hooks\": {\n    \"Notification\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"afplay /System/Library/Sounds/Glass.aiff 2>/dev/null || paplay /usr/share/sounds/freedesktop/stereo/complete.oga 2>/dev/null || true\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "readme": "Plays a sound when Claude finishes a task or needs input.\n\nMacOS: uses afplay with the built-in Glass sound.\nLinux: falls back to paplay with freedesktop sounds.\nWindows: not currently supported (PRs welcome)."
+  },
+  {
+    "slug": "context-snapshot",
+    "name": "Context Snapshot",
+    "description": "Saves a timestamped copy of the current context window to disk before Claude compacts it, preserving conversation history.",
+    "events": ["PreCompact"],
+    "runtime": "bash",
+    "author": { "name": "hesreallyhim", "url": "https://github.com/hesreallyhim" },
+    "repo": "https://github.com/hesreallyhim/awesome-claude-code",
+    "settingsExample": "{\n  \"hooks\": {\n    \"PreCompact\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"mkdir -p ~/.claude/snapshots && echo \\\"$CLAUDE_CONTEXT\\\" > ~/.claude/snapshots/$(date +%Y%m%d-%H%M%S).txt\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "readme": "Triggered just before Claude compacts its context window.\n\nSaves the full context to ~/.claude/snapshots/<timestamp>.txt so you can review what was summarised away."
+  },
+  {
+    "slug": "conventional-commit-check",
+    "name": "Conventional Commit Check",
+    "description": "Validates that git commit messages follow the Conventional Commits spec before Claude runs the commit command.",
+    "events": ["PreToolUse"],
+    "matcher": "Bash",
+    "runtime": "bash",
+    "author": { "name": "disler", "url": "https://github.com/disler" },
+    "repo": "https://github.com/disler/claude-code-hooks-mastery",
+    "settingsExample": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Bash\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"bash ~/.claude/hooks/conventional-commit-check.sh\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "readme": "Extracts the commit message from $CLAUDE_TOOL_INPUT when the command matches `git commit`.\n\nRejects commits that don't match the pattern:\n  <type>[optional scope]: <description>\n\nAllowed types: feat, fix, docs, style, refactor, test, chore, perf, ci, build, revert"
+  },
+  {
+    "slug": "token-usage-reporter",
+    "name": "Token Usage Reporter",
+    "description": "Prints a summary of input/output token counts and estimated cost to stdout when Claude finishes a task.",
+    "events": ["Stop"],
+    "runtime": "node",
+    "author": { "name": "hesreallyhim", "url": "https://github.com/hesreallyhim" },
+    "repo": "https://github.com/hesreallyhim/awesome-claude-code",
+    "settingsExample": "{\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node ~/.claude/hooks/token-usage-reporter.js\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "readme": "Reads $CLAUDE_USAGE_INPUT_TOKENS and $CLAUDE_USAGE_OUTPUT_TOKENS environment variables.\n\nPrints a line like:\n  [tokens] in: 12,450 | out: 834 | est. cost: $0.042\n\nPricing constants are hardcoded for claude-opus-4-7; update for other models."
+  }
+]
