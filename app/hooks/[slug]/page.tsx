@@ -1,8 +1,12 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { getHookBySlug } from '@/lib/hooks'
+import { getAllHooks, getHookBySlug } from '@/lib/hooks'
 import EventBadge from '@/components/EventBadge'
 import RuntimeBadge from '@/components/RuntimeBadge'
+
+export function generateStaticParams() {
+  return getAllHooks().map(hook => ({ slug: hook.slug }))
+}
 
 export default async function HookDetailPage({
   params,
